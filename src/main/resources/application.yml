@@ -44,4 +44,5 @@ dubbo:
     name: dubbo
     port: -1
   registry:
+    id: nacos-registry
     address: nacos://localhost:8848

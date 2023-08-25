@@ -2,7 +2,9 @@ package com.yupi.project.mapper;
 
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
-import com.yupi.project.model.entity.UserInterfaceInfo;
+import com.yupi.yuapicommon.model.entity.UserInterfaceInfo;
+
+import java.util.List;
 
 /**
 * @author dell g3
@@ -11,6 +13,14 @@ import com.yupi.project.model.entity.UserInterfaceInfo;
 * @Entity generator.domain.UserInterfaceInfo
 */
 public interface UserInterfaceInfoMapper extends BaseMapper<UserInterfaceInfo> {
+
+//    select interfaceInfoId, sum(totalNum) as totalNum
+//    from user_interface_info
+//    group by interfaceInfoId
+//    order by totalNum desc
+//    limit 3;
+
+    List<UserInterfaceInfo> listTopInvokeInterfaceInfo(int limit);
 
 }
 
