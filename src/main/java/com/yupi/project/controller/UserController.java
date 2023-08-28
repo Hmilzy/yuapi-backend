@@ -3,18 +3,21 @@ package com.yupi.project.controller;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.plugins.pagination.PageDTO;
+import com.fasterxml.jackson.databind.ser.Serializers;
 import com.yupi.project.common.BaseResponse;
 import com.yupi.project.common.DeleteRequest;
 import com.yupi.project.common.ErrorCode;
 import com.yupi.project.common.ResultUtils;
 import com.yupi.project.exception.BusinessException;
 import com.yupi.project.model.dto.user.*;
+import com.yupi.project.model.vo.UserDevKeyVO;
 import com.yupi.project.model.vo.UserVO;
 import com.yupi.project.service.UserService;
 import com.yupi.yuapicommon.model.entity.User;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.BeanUtils;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
@@ -166,6 +169,18 @@ public class UserController {
     }
 
     /**
+     * 更新头像
+     *
+     * @param file
+     * @param request
+     * @return
+     */
+    @PostMapping("/update/avatar")
+    public BaseResponse<Boolean> updateUserAvatar(@RequestParam(required = false) MultipartFile file, HttpServletRequest request) {
+        return ResultUtils.success(true);
+    }
+
+    /**
      * 根据 id 获取用户
      *
      * @param id
@@ -173,7 +188,7 @@ public class UserController {
      * @return
      */
     @GetMapping("/get")
-    public BaseResponse<UserVO> getUserById(int id, HttpServletRequest request) {
+    public BaseResponse<UserVO> getUserById(long id, HttpServletRequest request) {
         if (id <= 0) {
             throw new BusinessException(ErrorCode.PARAMS_ERROR);
         }
@@ -207,6 +222,16 @@ public class UserController {
     }
 
     /**
+     * 获取脱敏VO包装类   这其实跟getUserById 是一个方法。。。。。先放着
+     */
+    @GetMapping("/get/vo")
+    public BaseResponse<UserVO> getUserVOById(long id,HttpServletRequest request) {
+        BaseResponse<UserVO> userById = getUserById(id, request);
+        UserVO userVO = userById.getData();
+        return ResultUtils.success(userVO);
+    }
+
+    /**
      * 分页获取用户列表
      *
      * @param userQueryRequest
@@ -234,6 +259,56 @@ public class UserController {
         userVOPage.setRecords(userVOList);
         return ResultUtils.success(userVOPage);
     }
+
+    /**
+     * 更新个人信息
+     * @param userUpdateMyRequest
+     * @param request
+     * @return
+     */
+    @PostMapping("/update/my")
+    public BaseResponse<Boolean> updateMyUser(@RequestBody UserUpdateMyRequest userUpdateMyRequest, HttpServletRequest request) {
+        if(userUpdateMyRequest == null || request == null) {
+            throw new BusinessException(ErrorCode.PARAMS_ERROR);
+        }
+        User loginUser = userService.getLoginUser(request);
+        User user = new User();
+        BeanUtils.copyProperties(userUpdateMyRequest,user);
+        user.setId(loginUser.getId());
+        boolean result = userService.updateById(user);
+        return ResultUtils.success(result);
+    }
+
+    /**
+     * 得到 ak sk
+     * @param request
+     * @return
+     */
+    @GetMapping("/key")
+    public BaseResponse<UserDevKeyVO> getKey(HttpServletRequest request) {
+        if(request == null) {
+            throw new BusinessException(ErrorCode.PARAMS_ERROR);
+        }
+        User loginUser = userService.getLoginUser(request);
+        if(loginUser == null) {
+            throw new BusinessException(ErrorCode.NO_AUTH_ERROR);
+        }
+        UserDevKeyVO userDevKeyVO = new UserDevKeyVO();
+        userDevKeyVO.setAccessKey(loginUser.getAccessKey());
+        return ResultUtils.success(userDevKeyVO);
+    }
+
+    /**
+     * 重新生成 ak sk
+     * @param request
+     * @return
+     */
+    @PostMapping("/gen/key")
+    public BaseResponse<UserDevKeyVO> genKey(HttpServletRequest request){
+        UserDevKeyVO userDevKeyVO = userService.genKey(request);
+        return ResultUtils.success(userDevKeyVO);
+    }
+
 
     // endregion
 }

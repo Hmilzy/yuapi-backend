@@ -2,7 +2,9 @@ package com.yupi.project.service;
 
 
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.yupi.project.model.vo.UserDevKeyVO;
 import com.yupi.yuapicommon.model.entity.User;
+import com.yupi.yuapicommon.model.vo.UserVO;
 
 import javax.servlet.http.HttpServletRequest;
 
@@ -56,4 +58,17 @@ public interface UserService extends IService<User> {
      * @return
      */
     boolean userLogout(HttpServletRequest request);
+
+    /**
+     * 获取脱敏的用户信息
+     */
+    UserVO getUserVO(User user);
+
+
+    /**
+     * 重新生成 ak sk
+     * @param request
+     * @return
+     */
+    UserDevKeyVO genKey(HttpServletRequest request);
 }

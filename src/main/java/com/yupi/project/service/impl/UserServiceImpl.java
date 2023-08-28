@@ -7,10 +7,13 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.yupi.project.common.ErrorCode;
 import com.yupi.project.exception.BusinessException;
 import com.yupi.project.mapper.UserMapper;
+import com.yupi.project.model.vo.UserDevKeyVO;
 import com.yupi.project.service.UserService;
 import com.yupi.yuapicommon.model.entity.User;
+import com.yupi.yuapicommon.model.vo.UserVO;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
+import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.util.DigestUtils;
 
@@ -161,6 +164,29 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User>
         // 移除登录态
         request.getSession().removeAttribute(USER_LOGIN_STATE);
         return true;
+    }
+
+    @Override
+    public UserVO getUserVO(User user) {
+        if (user == null) {
+            return null;
+        }
+        UserVO userVO = new UserVO();
+        BeanUtils.copyProperties(user, userVO);
+        return userVO;
+    }
+
+    @Override
+    public UserDevKeyVO genKey(HttpServletRequest request) {
+        if (request == null){
+            return null;
+        }
+        User loginUser = getLoginUser(request);
+        if (loginUser == null) {
+            return null;
+        }
+        // todo 这里还没搞完
+        return null;
     }
 
 }
