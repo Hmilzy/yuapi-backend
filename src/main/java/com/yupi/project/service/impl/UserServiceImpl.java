@@ -3,6 +3,7 @@ package com.yupi.project.service.impl;
 import cn.hutool.core.util.RandomUtil;
 import cn.hutool.crypto.digest.DigestUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.yupi.project.common.ErrorCode;
 import com.yupi.project.exception.BusinessException;
@@ -185,8 +186,22 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User>
         if (loginUser == null) {
             return null;
         }
-        // todo 这里还没搞完
-        return null;
+
+        String userAccount = loginUser.getUserAccount();
+        // 生成新的 ak sk  // 这里其实是假生成，根本没写入数据库
+        String accessKey = DigestUtil.md5Hex(SALT + userAccount + RandomUtil.randomNumbers(5));
+        String secretKey = DigestUtil.md5Hex(SALT + userAccount + RandomUtil.randomNumbers(8));
+        UserDevKeyVO userDevKeyVO = new UserDevKeyVO();
+        userDevKeyVO.setAccessKey(accessKey);
+        userDevKeyVO.setSecretKey(secretKey);
+        //这里才是写入数据库
+        UpdateWrapper<User> updateWrapper = new UpdateWrapper<>();
+        updateWrapper.eq("id",loginUser.getId());
+        updateWrapper.set("accessKey",accessKey);
+        updateWrapper.set("secretKey",secretKey);
+        User user = new User();
+        userMapper.update(user,updateWrapper);
+        return userDevKeyVO;
     }
 
 }
