@@ -74,6 +74,8 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User>
             String secretKey = DigestUtil.md5Hex(SALT + userAccount + RandomUtil.randomNumbers(8));
             // 4. 插入数据
             User user = new User();
+            String username = "XiaoChai" + RandomUtil.randomNumbers(4);
+            user.setUserName(username);
             user.setUserAccount(userAccount);
             user.setUserPassword(encryptPassword);
             user.setAccessKey(accessKey);
