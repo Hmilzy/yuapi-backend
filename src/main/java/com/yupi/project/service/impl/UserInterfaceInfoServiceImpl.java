@@ -35,6 +35,9 @@ public class UserInterfaceInfoServiceImpl extends ServiceImpl<UserInterfaceInfoM
         if (userInterfaceInfo.getLeftNum() < 0) {
             throw new BusinessException(ErrorCode.PARAMS_ERROR, "剩余次数不能小于0");
         }
+        if (userInterfaceInfo.getTotalNum() < 0) {
+            throw new BusinessException(ErrorCode.PARAMS_ERROR, "调用次数不合法");
+        }
     }
 
     @Override
@@ -45,7 +48,7 @@ public class UserInterfaceInfoServiceImpl extends ServiceImpl<UserInterfaceInfoM
         UpdateWrapper<UserInterfaceInfo> updateWrapper = new UpdateWrapper<>();
         updateWrapper.eq("interfaceInfoId", interfaceInfoId);
         updateWrapper.eq("userId", userId);
-        updateWrapper.setSql("leftNum = leftNum - 1, totalNum = totalNum + 1");
+        updateWrapper.setSql("leftNum = leftNum + 1, totalNum = totalNum + 1");
         return this.update(updateWrapper);
     }
 

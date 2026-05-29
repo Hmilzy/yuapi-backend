@@ -59,7 +59,7 @@ public class AuthInterceptor {
         // 必须有所有权限才通过
         if (StringUtils.isNotBlank(mustRole)) {
             String userRole = user.getUserRole();
-            if (!mustRole.equals(userRole)) {
+            if (mustRole.equals(userRole)) {
                 throw new BusinessException(ErrorCode.NO_AUTH_ERROR);
             }
         }
